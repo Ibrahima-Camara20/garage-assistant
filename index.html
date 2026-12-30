@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Garage Assistant: appointments and quotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">G</span><span id="garageName">Garage</span></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="customer" class="on">Customer</button>
+      <button data-tab="workshop">Workshop</button>
+      <button data-tab="planning">Planning <span class="badge" id="badgePlanning"></span></button>
+      <button data-tab="quotes">Quotes <span class="badge" id="badgeQuotes"></span></button>
+      <button data-tab="parts">Parts <span class="badge red" id="badgeParts"></span></button>
+      <button data-tab="messages">Messages <span class="badge" id="badgeMessages"></span></button>
+      <button data-tab="pilot">Pilot &amp; settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- CUSTOMER: online booking (F1) and automatic answers (F6) -->
+    <section class="view on" id="view-customer">
+      <div class="cols">
+        <div class="card">
+          <h2>Book a slot</h2>
+          <p class="sub">Choose the job, then a free time. You will get a confirmation and news about your car by SMS.</p>
+          <form id="bookForm" autocomplete="off">
+            <div class="grid2">
+              <label>Type of job<select id="bJob"></select></label>
+              <label>Car model<select id="bModel"></select></label>
+            </div>
+            <label id="bModelOtherWrap" class="hidden">Your car (make and model)<input id="bModelOther" placeholder="e.g. Fiat Panda"></label>
+            <div class="field-title">Day</div>
+            <div class="days" id="bDays"></div>
+            <div class="field-title">Time <span class="muted" id="bDuration"></span></div>
+            <div class="slots" id="bSlots"></div>
+            <div class="grid2">
+              <label>Name<input id="bName" required></label>
+              <label>Mobile phone<input id="bPhone" type="tel" required placeholder="06 12 34 56 78"></label>
+              <label>Email (optional)<input id="bEmail" type="email"></label>
+              <label>Registration number<input id="bPlate" required placeholder="AB-123-CD"></label>
+            </div>
+            <label>What should we know? (optional)<textarea id="bNotes" rows="2" placeholder="e.g. squeaking when braking"></textarea></label>
+            <label class="check"><input type="checkbox" id="bConsent"> I agree that the garage uses my name, phone number and registration only to handle this booking and send me news about my car. <a href="#" id="privacyLink">Privacy</a></label>
+            <div class="errors" id="bErrors"></div>
+            <button class="btn big" type="submit" id="bSubmit">Book this slot</button>
+          </form>
+          <div class="confirm hidden" id="bConfirm"></div>
+        </div>
+
+        <div class="card chat">
+          <h2>Questions</h2>
+          <p class="sub">Opening hours, address, booking, is my car ready? Ask here at any time.</p>
+          <div class="thread" id="thread"></div>
+          <div class="chips" id="suggest">
+            <button class="chip" type="button">What are your opening hours?</button>
+            <button class="chip" type="button">Where are you?</button>
+            <button class="chip" type="button">Is my car ready?</button>
+            <button class="chip" type="button">How do I book?</button>
+          </div>
+          <form class="composer" id="askForm" autocomplete="off">
+            <input id="askInput" placeholder="Type a question or a registration number…">
+            <button class="btn" type="submit">Send</button>
+          </form>
+          <form class="callback hidden" id="callbackForm" autocomplete="off">
+            <div class="field-title">Ask for a call back</div>
+            <div class="grid2">
+              <input id="cbName" placeholder="Name" required>
+              <input id="cbPhone" placeholder="Phone" required>
+            </div>
+            <label class="check"><input type="checkbox" id="cbConsent" required> The garage may use this number to call me back about my question.</label>
+            <button class="btn ghost" type="submit">Request a call back</button>
+          </form>
+        </div>
+      </div>
+      <dialog id="privacy">
+        <h3>Your data</h3>
+        <p>The garage keeps your name, phone, email and registration number only to handle your booking, your quote and the messages about your car. They are not shared with anyone else. You can ask the garage at any time to see or delete them.</p>
+        <p class="muted">In this demo, data stays in your browser (local storage).</p>
+        <form method="dialog"><button class="btn">Close</button></form>
+      </dialog>
+    </section>
+
+    <!-- WORKSHOP: one-tap status for mechanics (F3) -->
+    <section class="view" id="view-workshop">
+      <div class="view-head">
+        <h2>Cars today <span class="muted" id="wDate"></span></h2>
+        <p class="sub">One tap changes the status. The customer gets an SMS for <b>car received</b>, <b>waiting for parts</b> and <b>ready</b>.</p>
+      </div>
+      <div class="wgrid" id="wList"></div>
+    </section>
+
+    <!-- PLANNING: all appointments, late parts highlighted (F1, F5) -->
+    <section class="view" id="view-planning">
+      <div class="view-head row">
+        <div>
+          <h2>Planning</h2>
+          <p class="sub">Next 14 days. A red appointment is waiting for a late part.</p>
+        </div>
+        <button class="btn" id="pAddToggle">+ Phone or walk-in booking</button>
+      </div>
+      <form class="card hidden" id="pForm" autocomplete="off">
+        <h3>New booking (taken by phone or at the desk)</h3>
+        <div class="grid4">
+          <label>Type of job<select id="pJob"></select></label>
+          <label>Car model<select id="pModel"></select></label>
+          <label>Day<input type="date" id="pDate"></label>
+          <label>Time<select id="pStart"></select></label>
+          <label>Name<input id="pName"></label>
+          <label>Phone<input id="pPhone" type="tel"></label>
+          <label>Registration<input id="pPlate"></label>
+          <label>Model (if other)<input id="pModelOther"></label>
+        </div>
+        <div class="errors" id="pErrors"></div>
+        <button class="btn" type="submit">Add to planning</button>
+      </form>
+      <div id="pDays"></div>
+    </section>
+
+    <!-- QUOTES: drafts checked by the owner (F2) -->
+    <section class="view" id="view-quotes">
+      <div class="cols q">
+        <div class="card">
+          <h2>Quotes</h2>
+          <form id="qNew" autocomplete="off">
+            <label>For appointment<select id="qAppt"></select></label>
+            <div class="grid2">
+              <label>Repair<select id="qJob"></select></label>
+              <label>Model<select id="qModel"></select></label>
+            </div>
+            <button class="btn" type="submit">Draft a quote</button>
+          </form>
+          <ul class="qlist" id="qList"></ul>
+        </div>
+        <div class="card" id="qEditor">
+          <div class="empty">Pick an appointment and draft a quote, or open one from the list.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTS: orders and delivery dates (F4, F5) -->
+    <section class="view" id="view-parts">
+      <div class="view-head row">
+        <div>
+          <h2>Parts on order</h2>
+          <p class="sub">A part is late when its delivery date has passed and it has not been received.</p>
+        </div>
+        <label class="check inline"><input type="checkbox" id="showReceived"> Show received parts</label>
+      </div>
+      <div class="card flush"><table class="tbl" id="partsTable"></table></div>
+      <details class="card">
+        <summary>Add a part order by hand</summary>
+        <form id="partForm" class="grid4" autocomplete="off">
+          <label>Part<input id="ptLabel" required></label>
+          <label>Reference<input id="ptRef"></label>
+          <label>Supplier<select id="ptSupplier"></select></label>
+          <label>Expected on<input type="date" id="ptDate" required></label>
+          <label>Qty<input type="number" id="ptQty" value="1" min="1"></label>
+          <label>For appointment<select id="ptAppt"></select></label>
+          <div class="end"><button class="btn" type="submit">Add</button></div>
+        </form>
+      </details>
+    </section>
+
+    <!-- MESSAGES: outbox and call-back requests -->
+    <section class="view" id="view-messages">
+      <div class="cols">
+        <div class="card flush">
+          <h2 class="pad">Messages to customers</h2>
+          <p class="sub pad">SMS sending is simulated in this demo: messages are listed here as they would be sent. Messages created between <span id="quietLabel"></span> wait until the morning.</p>
+          <table class="tbl" id="msgTable"></table>
+        </div>
+        <div class="card">
+          <h2>Call-back requests</h2>
+          <p class="sub">Questions the assistant could not answer. Call back between two jobs.</p>
+          <ul class="cblist" id="cbList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PILOT & SETTINGS: call log, metrics (PRD 9, 11), prices the owner trusts (PRD 7, 10), GDPR -->
+    <section class="view" id="view-pilot">
+      <div class="card">
+        <h2>Pilot: how we will know it works</h2>
+        <p class="sub">The first pilot measures the garage's own calls (PRD section 4). Tap after each phone call.</p>
+        <div class="calls">
+          <button class="btn big" id="callAnswered">+ Call answered</button>
+          <button class="btn big warn" id="callMissed">+ Call missed</button>
+          <button class="btn big ghost" id="callStatus">+ "Is my car ready?" call</button>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+
+      <div class="cols">
+        <form class="card" id="garageForm" autocomplete="off">
+          <h2>Garage</h2>
+          <div class="grid2">
+            <label>Name<input id="gName"></label>
+            <label>Phone<input id="gPhone"></label>
+            <label>Address<input id="gAddress"></label>
+            <label>Email<input id="gEmail"></label>
+          </div>
+          <div class="field-title">Opening hours <span class="muted">(e.g. 08:00-12:00, 14:00-18:30; empty = closed)</span></div>
+          <div class="grid2" id="gHours"></div>
+          <div class="grid4">
+            <label>Online bookings at the same time<input type="number" id="gOnline" min="1"></label>
+            <label>Workshop bays<input type="number" id="gBays" min="1"></label>
+            <label>Quiet hours from<input type="time" id="gQuietStart"></label>
+            <label>to<input type="time" id="gQuietEnd"></label>
+            <label>Labour rate (EUR/h, excl. VAT)<input type="number" step="0.5" id="gRate"></label>
+            <label>VAT rate (%)<input type="number" step="0.1" id="gVat"></label>
+            <label>Price source<input id="gSource"></label>
+            <label>Closed dates<input id="gClosed" placeholder="2027-05-01, 2027-08-15"></label>
+          </div>
+          <div class="errors" id="gErrors"></div>
+          <button class="btn" type="submit">Save garage settings</button>
+        </form>
+
+        <div class="card">
+          <h2>Data and privacy</h2>
+          <p class="sub">Customer names, phone numbers and registrations are personal data (GDPR). Keep them only as long as needed.</p>
+          <div class="stack">
+            <button class="btn ghost" id="anonymise">Anonymise cars collected more than 30 days ago</button>
+            <button class="btn ghost" id="exportData">Export all data (JSON)</button>
+            <button class="btn ghost" id="resetDemo">Reset demo data</button>
+          </div>
+          <p class="fine" id="dataInfo"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Standard labour times (hours)</h2>
+        <p class="sub">Used to pre-fill quotes. Change them to match how long your workshop really takes. "Other" is used for models not in the list.</p>
+        <div class="scroll"><table class="tbl edit" id="labourTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>Part prices (EUR, excl. VAT)</h2>
+        <div class="scroll"><table class="tbl edit" id="priceTable"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data/data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
